@@ -1,6 +1,6 @@
 from datetime import date
 from enum import Enum
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
@@ -34,3 +34,43 @@ class FarmUpdate(BaseModel):
 class FarmOut(FarmCreate):
     model_config = ConfigDict(from_attributes=True)
     id: int
+
+
+class ReadingCreate(BaseModel):
+    # Negative and future values are checked in validation.py, not here,
+    # so every rule lives in one place.
+    reading_date: date
+    volume_m3: float = Field(allow_inf_nan=False)
+
+
+class ReadingOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    farm_id: int
+    reading_date: date
+    volume_m3: float
+    source: Literal["manual", "csv"]
+    is_flagged: bool
+    flag_reason: str | None
+
+
+class RejectedRow(BaseModel):
+    row: int
+    reason: str
+
+
+class UploadResult(BaseModel):
+    saved: int
+    flagged: int
+    rejected: list[RejectedRow]
+
+
+class SummaryOut(BaseModel):
+    status: Literal["ok", "insufficient_data"]
+    baseline_daily: float | None
+    post_daily: float | None
+    reduction_percent: float | None
+    water_saved_m3: float | None
+    credits: int | None
+    baseline_readings_count: int
+    post_readings_count: int
