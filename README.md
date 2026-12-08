@@ -1,19 +1,70 @@
-# Farm Water Log
+<div align="center">
 
-A small full-stack app for the Airrigate full stack intern assignment. It records a farm's daily water meter readings, checks their quality, and works out how much water the farm saved after irrigation automation was installed.
+# 💧 Farm Water Log
 
-- Backend: Python, FastAPI, SQLAlchemy 2, SQLite
-- Frontend: React, TypeScript, Vite, Tailwind CSS, shadcn/ui (the chart uses shadcn's chart component, built on Recharts)
+**Log a farm's daily water meter readings, catch bad data automatically, and measure how much water irrigation automation actually saved.**
 
-I used FastAPI and SQLite because the brief prefers them. SQLite needs no setup, so the app runs on a fresh machine without installing a database server. The database file is created automatically on first start.
+![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
+![React](https://img.shields.io/badge/React-TypeScript-61DAFB?logo=react&logoColor=black)
+![Tailwind](https://img.shields.io/badge/Tailwind-shadcn%2Fui-06B6D4?logo=tailwindcss&logoColor=white)
+![Tests](https://img.shields.io/badge/pytest-33%20passing-brightgreen)
 
-## Run it
+Built for the **Airrigate · Full Stack Intern Assignment**
 
-You need Python 3.11 or newer and Node 20 or newer.
+[Quick start](#-quick-start-under-5-minutes) · [What it found](#-what-it-found-in-the-sample-data) · [Design decisions](#-design-decisions) · [API](#-api) · [Roadmap](#-what-id-build-with-another-week)
+
+<!-- Add a screenshot or GIF of the Farm detail page here: -->
+<!-- ![Farm detail page](docs/farm-detail.png) -->
+
+</div>
+
+---
+
+## ✨ The result at a glance
+
+Uploading the sample file (`green_acres_readings.csv`) to **Green Acres** gives:
+
+| 📥 Saved | 🚩 Flagged | ❌ Rejected | 📉 Reduction | 💧 Water saved | 🪙 Credits |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| **122** | **2** | **4** | **31.39%** | **2,252.2 m³** | **2** |
+
+Daily use dropped from **119.57 m³** (before automation) to **82.03 m³** (after), measured over 60 clean readings in each period.
+
+---
+
+## 🧠 What it does
+
+- **Register farms** and filter them by crop.
+- **Log readings** one at a time, or upload a CSV and get a row-by-row report.
+- **Reject** impossible data (negative volume, future dates, duplicates).
+- **Flag** suspicious spikes (over 3× the farm's median), keep them visible, and leave them out of the maths.
+- **Summarise** baseline vs post-automation use, water saved and credits earned.
+- **Visualise** daily volume on a chart with the automation date marked and flagged readings in a different colour.
+
+---
+
+## 🚀 Quick start (under 5 minutes)
+
+**You need:** Python 3.11+ and Node 20+. No database server: SQLite creates its file on first start.
 
 ### 1. Backend
 
-Windows (PowerShell):
+<details open>
+<summary><b>macOS / Linux</b></summary>
+
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+</details>
+
+<details>
+<summary><b>Windows (PowerShell)</b></summary>
 
 ```powershell
 cd backend
@@ -23,21 +74,12 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-macOS or Linux:
+If PowerShell blocks the activate script, run `Set-ExecutionPolicy -Scope Process Bypass` first.
+</details>
 
-```bash
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload
-```
+API: http://localhost:8000 · Interactive docs: http://localhost:8000/docs
 
-The API runs on http://localhost:8000 and the interactive docs are at http://localhost:8000/docs. The SQLite file `backend/farm_water_log.db` is created on first start. If PowerShell blocks the activate script, run `Set-ExecutionPolicy -Scope Process Bypass` first.
-
-### 2. Frontend
-
-In a second terminal:
+### 2. Frontend (second terminal)
 
 ```bash
 cd frontend
@@ -45,25 +87,88 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The backend only allows requests from that address (CORS), so use that port. To point the frontend at a different API, set `VITE_API_URL`.
+Open **http://localhost:5173**. CORS only allows this origin, so use this port. To point at a different API, set `VITE_API_URL`.
 
 ### 3. Try the sample data
 
-1. In the app, click **Add farm** and create Green Acres: owner R. Sharma, 4.5 hectares, sugarcane, drip, automation installed 2026-09-01.
-2. Open the farm, click **Add readings**, and upload `green_acres_readings.csv`.
+1. Click **Add farm** and create: `Green Acres` · owner `R. Sharma` · `4.5` ha · `sugarcane` · `drip` · automation installed `2026-09-01`.
+2. Open the farm → **Add readings** → upload `green_acres_readings.csv`.
+3. Watch the summary cards, chart and rejected-rows report fill in.
 
-### Tests
+### 🧪 Tests
 
 ```bash
-cd backend
-python -m pytest -v
+cd backend && python -m pytest -v
 ```
 
-There are 33 tests. They cover the summary calculation, each validation rule, every endpoint with its status codes, and one end-to-end test that loads the sample CSV and checks the exact numbers below. Each test uses its own in-memory database, so the tests never touch the real database file.
+**33 tests** covering the summary maths, every validation rule, every endpoint and its status codes, plus an **end-to-end test** that loads the sample CSV and asserts the exact numbers above. Each test uses its own in-memory database, so your real data is never touched.
 
-Frontend checks: `npm run build` (type-checks and builds) and `npm run lint`.
+Frontend checks: `npm run build` (type-check + build) and `npm run lint`.
 
-## Project layout
+---
+
+## 🔍 What it found in the sample data
+
+The file covers **1 July → 31 October 2026** and contains deliberately bad rows. All were caught, each with a clear reason.
+
+### ❌ Rejected (not stored): 4 rows
+
+| Row | Raw value | Why |
+|:---:|---|---|
+| 21 | `2026-07-15,118.0` | Duplicate date 2026-07-15 |
+| 46 | `2026-08-12x,101.0` | Invalid date `'2026-08-12x'` |
+| 61 | `2026-08-28,-14.0` | Volume cannot be negative |
+| 91 | `2027-01-15,80.0` | Reading date is in the future |
+
+### 🚩 Flagged (stored, shown, excluded from the summary): 2 rows
+
+| Date | Volume | Reason |
+|---|---:|---|
+| 2026-08-20 | 395.0 m³ | Over 3× farm median (median 119.3 m³) |
+| 2026-10-05 | 365.0 m³ | Over 3× farm median (median 113.7 m³) |
+
+### 📊 Summary
+
+| Metric | Value |
+|---|---:|
+| Baseline readings used | 60 |
+| Post-automation readings used | 60 |
+| Baseline daily use | 119.57 m³ |
+| Post-automation daily use | 82.03 m³ |
+| Reduction | 31.39% |
+| Water saved | 2,252.2 m³ |
+| Credits (1 per 1,000 m³) | 2 |
+
+> **Idempotent by design:** uploading the same file twice saves nothing and rejects every row as a duplicate. That is the unique constraint doing its job.
+
+> **Note on "future" dates:** a date counts as future relative to the server's clock. The results above hold for any day after 31 Oct 2026. Run against an earlier clock date and the later October rows would (correctly) be rejected too.
+
+<details>
+<summary><b>Check the formula by hand</b></summary>
+
+Baseline `100, 110, 90` → `baseline_daily = 100`. Post `70, 80` → `post_daily = 75`.
+
+```
+reduction  = (100 − 75) / 100       = 25%
+water_saved = (100 − 70) + (100 − 80) = 50 m³
+credits     = floor(50 / 1000)       = 0
+```
+</details>
+
+---
+
+## 🏗️ How it fits together
+
+```mermaid
+flowchart LR
+    UI["React + shadcn/ui"] -->|"src/lib/api.ts"| API["FastAPI routers"]
+    API --> VAL["validation.py<br/>reject + flag rules"]
+    API --> CSV["csv_import.py<br/>row by row"]
+    CSV --> VAL
+    API --> SUM["summary.py<br/>pure function"]
+    VAL --> DB[("SQLite<br/>constraints enforced")]
+    SUM --> DB
+```
 
 ```
 backend/
@@ -75,7 +180,7 @@ backend/
     validation.py    every reading rule (reject and flag), in one place
     summary.py       baseline, savings and credits (a pure function)
     csv_import.py    row-by-row CSV processing
-    routers/         farms.py and readings.py (the endpoints)
+    routers/         farms.py and readings.py
   tests/             pytest suite and the sample CSV
 frontend/
   src/pages/         Farms list, Farm detail, Add readings
@@ -83,102 +188,121 @@ frontend/
   src/lib/api.ts     the only file that talks to the backend
 ```
 
-## Data model
+---
 
-Two SQL tables. The rules are enforced in the database as well as in the application code.
+## 🎯 Design decisions
 
-**farms**
+| Decision | Why |
+|---|---|
+| **FastAPI + SQLite** | The brief prefers them. SQLite means zero setup on a fresh machine; the DB file is created automatically. |
+| **One validation module** | The single-reading endpoint and CSV importer call the same functions, so the rules can never drift apart. |
+| **Rules enforced twice** | Application code *and* SQL `CHECK` / `UNIQUE` / `FOREIGN KEY` constraints. SQLite ignores foreign keys by default, so `database.py` switches them on per connection. |
+| **Summary as a pure function** | `summary.py` takes readings in and returns numbers out, which makes it trivial to test and reason about. |
+| **Flag, don't delete** | Suspicious readings stay visible with a readable reason, but never skew the baseline or savings. |
+| **Computed on request** | Summaries are never stored, so changing a farm's automation date via `PATCH` updates its summary immediately. |
+| **One API file in the frontend** | Everything that touches the backend lives in `src/lib/api.ts`. |
+
+### Data model
+
+**`farms`**
 
 | Column | Type | Notes |
 |---|---|---|
 | id | integer | primary key |
 | name, owner_name, crop | text | required |
-| area_hectares | float | CHECK (area_hectares > 0) |
-| irrigation_type | text | CHECK in ('flood', 'drip', 'sprinkler') |
+| area_hectares | float | `CHECK (area_hectares > 0)` |
+| irrigation_type | text | `CHECK IN ('flood', 'drip', 'sprinkler')` |
 | automation_installed_on | date | required |
 | created_at | datetime | |
 
-**meter_readings**
+**`meter_readings`**
 
 | Column | Type | Notes |
 |---|---|---|
 | id | integer | primary key |
-| farm_id | integer | FOREIGN KEY to farms.id |
-| reading_date | date | UNIQUE together with farm_id |
-| volume_m3 | float | CHECK (volume_m3 >= 0) |
-| source | text | CHECK in ('manual', 'csv') |
+| farm_id | integer | foreign key → `farms.id` |
+| reading_date | date | `UNIQUE` together with `farm_id` |
+| volume_m3 | float | `CHECK (volume_m3 >= 0)` |
+| source | text | `CHECK IN ('manual', 'csv')` |
 | is_flagged | boolean | |
 | flag_reason | text | nullable |
 
-SQLite does not enforce foreign keys unless asked, so `database.py` turns them on for every connection.
+---
 
-## API
+## 📡 API
 
 | Method | Path | Purpose |
 |---|---|---|
-| POST | /farms | Create a farm (201) |
-| GET | /farms | List farms, optional `?crop=` filter (case-insensitive) |
-| GET | /farms/{id} | Farm details (404 if missing) |
-| PATCH | /farms/{id} | Update any farm fields |
-| POST | /farms/{id}/readings | Add one reading (201, 409 duplicate, 422 invalid) |
-| GET | /farms/{id}/readings | List readings sorted by date, optional `?from=&to=` |
-| POST | /farms/{id}/readings/upload | Upload a CSV, returns the saved, flagged and rejected report |
-| GET | /farms/{id}/summary | Baseline, post-automation use, savings and credits |
+| `POST` | `/farms` | Create a farm (201) |
+| `GET` | `/farms` | List farms, optional `?crop=` (case-insensitive) |
+| `GET` | `/farms/{id}` | Farm details (404 if missing) |
+| `PATCH` | `/farms/{id}` | Update any farm fields |
+| `POST` | `/farms/{id}/readings` | Add one reading (201 · 409 duplicate · 422 invalid) |
+| `GET` | `/farms/{id}/readings` | Readings sorted by date, optional `?from=&to=` |
+| `POST` | `/farms/{id}/readings/upload` | Upload CSV → saved / flagged / rejected report |
+| `GET` | `/farms/{id}/summary` | Baseline, post-automation use, savings, credits |
 
-Errors are always JSON with a `detail` string the frontend can show. Validation errors (422) also include an `errors` list of `{field, message}` so forms can mark the right field. A file that cannot be processed at all (empty, wrong columns, not text) returns 400.
+**Errors are always JSON** with a `detail` string the UI can show. Validation errors (422) also include an `errors` list of `{field, message}` so forms can highlight the right field. A file that can't be processed at all (empty, wrong columns, not text) returns 400.
 
-## How the rules work
+<details>
+<summary><b>Example: CSV upload response</b></summary>
 
-All reading rules are in `backend/app/validation.py`, and both the single-reading endpoint and the CSV importer call the same functions.
+```json
+{
+  "saved": 122,
+  "flagged": 2,
+  "rejected": [
+    { "row": 21, "reason": "Duplicate date 2026-07-15" },
+    { "row": 46, "reason": "Invalid date '2026-08-12x'" },
+    { "row": 61, "reason": "Volume cannot be negative" },
+    { "row": 91, "reason": "Reading date is in the future" }
+  ]
+}
+```
+</details>
 
-Rejected (not stored): negative volume, a date in the future, or a reading that already exists for that farm and date (409 on the single endpoint).
+---
 
-Flagged (stored, marked, left out of the summary): volume more than 3 times the median of the farm's stored readings, checked only once the farm has at least 5 readings. During a CSV upload, rows saved earlier in the same file count as stored. The flag reason reads like: `Over 3× farm median (395.0 m³ vs median 119.3 m³)`.
+## 📐 The rules, precisely
 
-The summary (`backend/app/summary.py`) uses only unflagged readings. Baseline is readings before the automation date and post is readings on or after it. Water saved is the sum of (baseline daily minus each post reading), never below zero, and credits are that total divided by 1,000, rounded down. If either period has no readings, the response has `status: "insufficient_data"` and no numbers, and the UI explains why.
-
-## Assumptions
-
-- The median for flagging uses all stored readings, including ones that were flagged earlier.
-- A reading is judged against the data stored at the moment it arrives. Flags are not recalculated when more data is added later, and readings added out of date order can be judged differently from the same data added in order.
-- CSV row numbers start at 1 for the first data row (the header is not counted). Blank lines are skipped. Dates must be `YYYY-MM-DD`.
-- "Future" means after today's date on the server.
-- Duplicate dates inside one CSV file are rejected the same way as duplicates against stored data: the first one wins.
-- Numbers in the summary are rounded to 2 decimal places. `reduction_percent` is null in the unlikely case the baseline is exactly zero.
-- Crop is free text. The crop filter ignores case, and the filter list in the UI is built from the crops of the farms it has loaded.
-- The summary is calculated on every request from the stored readings, so changing a farm's automation date through PATCH changes its summary immediately.
-- No login, as the brief allows. The database file is not committed.
-
-## What the app found in the sample file
-
-`green_acres_readings.csv` covers 1 July to 31 October 2026. Uploading it to Green Acres gives 122 saved, 2 flagged and 4 rejected.
-
-Rejected rows:
-
-| Row | Reason |
+| Outcome | Condition |
 |---|---|
-| 21 | Duplicate date 2026-07-15 |
-| 46 | Invalid date '2026-08-12x' |
-| 61 | Volume cannot be negative |
-| 91 | Reading date is in the future |
+| ❌ **Reject** (not stored) | Negative volume · date in the future · reading already exists for that farm and date (409 on the single endpoint) |
+| 🚩 **Flag** (stored, excluded from summary) | Volume > 3× the median of the farm's stored readings, checked only once the farm has ≥ 5 readings. Rows saved earlier in the same CSV count as stored. |
+| 📊 **Summary** | Unflagged readings only. Baseline = before the automation date, post = on or after it. Saved = Σ(baseline daily − reading), floored at 0. Credits = saved ÷ 1,000, rounded down. |
+| ⚠️ **insufficient_data** | Either period has no readings → no numbers, and the UI explains why. |
 
-Flagged rows (stored but excluded from the summary):
+Example flag reason: `Over 3× farm median (395.0 m³ vs median 119.3 m³)`
 
-| Date | Volume | Reason |
-|---|---|---|
-| 2026-08-20 | 395.0 m³ | Over 3× farm median (median 119.3 m³) |
-| 2026-10-05 | 365.0 m³ | Over 3× farm median (median 113.7 m³) |
+---
 
-Summary: 60 baseline readings and 60 post-automation readings. Baseline 119.57 m³ per day, post-automation 82.03 m³ per day, a 31.39% reduction, 2,252.2 m³ saved, 2 credits.
+## 📝 Assumptions
 
-Uploading the same file a second time saves nothing and rejects every row as a duplicate, which shows the unique constraint working.
+- The flagging median uses all stored readings, including ones flagged earlier.
+- A reading is judged against the data stored **at the moment it arrives**. Flags are not recalculated later, so the same data added in a different order can be judged differently.
+- CSV row numbers start at 1 for the first data row (header not counted). Blank lines are skipped. Dates must be `YYYY-MM-DD`.
+- "Future" means after today's date on the server.
+- Duplicate dates inside one CSV are handled like duplicates against stored data: the first one wins.
+- Summary numbers are rounded to 2 decimal places. `reduction_percent` is `null` if the baseline is exactly zero.
+- Crop is free text; the filter ignores case, and the UI filter list is built from the crops of loaded farms.
+- No login (the brief allows this). The database file is not committed.
 
-## What I would improve with another week
+---
 
-- Edit and delete for farms and readings, with the flags re-evaluated when data changes.
-- Database migrations with Alembic, and PostgreSQL support through the existing `DATABASE_URL` setting.
-- Pagination for the readings list, and a date-range filter in the UI.
-- A typed API client generated from the OpenAPI spec, instead of the hand-written types in `frontend/src/types.ts`.
-- Code-splitting the frontend, since the charting library makes the main bundle larger than 500 kB.
-- Frontend tests, and a `docker-compose.yml` that starts the backend, frontend and database together.
-- Showing flag decisions with the median that was used, so a reviewer can audit them.
+## 🔭 What I'd build with another week
+
+- [ ] Edit and delete for farms and readings, with flags re-evaluated when data changes
+- [ ] Alembic migrations and PostgreSQL via the existing `DATABASE_URL` setting
+- [ ] Pagination for readings and a date-range filter in the UI
+- [ ] A typed API client generated from the OpenAPI spec, replacing hand-written types in `frontend/src/types.ts`
+- [ ] Code-splitting (the charting library pushes the main bundle past 500 kB)
+- [ ] Frontend tests and a `docker-compose.yml` for one-command startup
+- [ ] Show the median used for each flag decision so a reviewer can audit it
+
+---
+
+<div align="center">
+
+Built by **Samiya** · 🎥 [Walkthrough video](#) · 💻 [Source](#)
+
+</div>
