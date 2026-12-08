@@ -36,7 +36,7 @@ export default function ReadingsChart({
 
   return (
     <ChartContainer config={chartConfig} className="h-80 w-full">
-      <LineChart data={data} margin={{ top: 24, right: 16, left: 0, bottom: 0 }}>
+        <LineChart data={data} margin={{ top: 24, right: 56, left: 0, bottom: 0 }}>
         <CartesianGrid vertical={false} />
         <XAxis
           dataKey="t"
@@ -67,7 +67,7 @@ export default function ReadingsChart({
         />
         <Line
           dataKey="volume"
-          type="monotone"
+          type="linear"
           stroke="var(--color-volume)"
           strokeWidth={2}
           dot={false}

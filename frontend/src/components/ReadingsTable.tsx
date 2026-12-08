@@ -30,7 +30,7 @@ export default function ReadingsTable({ readings }: { readings: Reading[] }) {
             >
               <TableCell>{formatDate(r.reading_date)}</TableCell>
               <TableCell className="text-right">{formatNumber(r.volume_m3, 2)}</TableCell>
-              <TableCell className="capitalize">{r.source}</TableCell>
+              <TableCell>{r.source === "csv" ? "CSV" : "Manual"}</TableCell>
               <TableCell>
                 {r.is_flagged ? (
                   <div className="flex flex-col items-start gap-1">
