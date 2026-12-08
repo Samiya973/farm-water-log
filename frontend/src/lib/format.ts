@@ -27,3 +27,8 @@ export function monthStartTicks(min: number, max: number): number[] {
 export function formatShortDate(time: number): string {
   return new Date(time).toLocaleDateString("en-IN", { day: "numeric", month: "short" })
 }
+export function todayIso(): string {
+  const now = new Date()
+  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+  return local.toISOString().slice(0, 10)
+}

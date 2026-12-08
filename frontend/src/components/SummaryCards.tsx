@@ -2,7 +2,9 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { formatNumber } from "@/lib/format"
 import type { Summary } from "@/types"
-
+function readingsLabel(n: number): string {
+  return `${n} ${n === 1 ? "reading" : "readings"}`
+}
 function Stat({ title, value, hint }: { title: string; value: string; hint?: string }) {
   return (
     <Card>
@@ -37,12 +39,12 @@ export default function SummaryCards({ summary }: { summary: Summary }) {
         <Stat
           title="Baseline daily use"
           value={show(summary.baseline_daily, " m³")}
-          hint={ok ? `${summary.baseline_readings_count} readings before automation` : undefined}
+          hint={ok ? `${readingsLabel(summary.baseline_readings_count)} before automation` : undefined}
         />
         <Stat
           title="Daily use after automation"
           value={show(summary.post_daily, " m³")}
-          hint={ok ? `${summary.post_readings_count} readings since automation` : undefined}
+          hint={ok ? `${readingsLabel(summary.post_readings_count)} since automation` : undefined}
         />
         <Stat title="Reduction" value={show(summary.reduction_percent, "%")} />
         <Stat title="Water saved" value={show(summary.water_saved_m3, " m³")} />

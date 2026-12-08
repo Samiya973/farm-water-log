@@ -11,7 +11,7 @@ import { formatDate, formatShortDate, monthStartTicks, toTime } from "@/lib/form
 import type { Reading } from "@/types"
 
 const chartConfig = {
-  volume: { label: "Daily usage (m³)", color: "var(--chart-1)" },
+  volume: { label: "Daily usage (m³)", color: "#2563eb" },
   flagged: { label: "Flagged reading", color: "var(--destructive)" },
 } satisfies ChartConfig
 
@@ -48,7 +48,7 @@ export default function ReadingsChart({
           tickLine={false}
           axisLine={false}
         />
-        <YAxis width={48} tickLine={false} axisLine={false} />
+        <YAxis width={48} domain={[0, "auto"]} tickLine={false} axisLine={false} />
         <ChartTooltip
           content={
             <ChartTooltipContent
@@ -63,7 +63,7 @@ export default function ReadingsChart({
           x={automationTime}
           stroke="var(--foreground)"
           strokeDasharray="4 4"
-          label={{ value: "Automation installed", position: "insideTopRight", fontSize: 12 }}
+          label={{ value: "Automation installed", position: "top", fontSize: 12 }}
         />
         <Line
           dataKey="volume"
@@ -76,7 +76,8 @@ export default function ReadingsChart({
         />
         <Line
           dataKey="flagged"
-          stroke="none"
+          stroke="var(--color-flagged)"
+          strokeWidth={0}
           dot={{ r: 5, fill: "var(--color-flagged)", stroke: "var(--color-flagged)" }}
           activeDot={{ r: 6 }}
           isAnimationActive={false}

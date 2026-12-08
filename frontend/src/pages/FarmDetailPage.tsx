@@ -138,7 +138,7 @@ export default function FarmDetailPage() {
         <CardHeader>
           <CardTitle>Readings</CardTitle>
           <CardDescription>
-            {readings.length} readings. Flagged rows are highlighted and are left out of the summary.
+            {readings.length} {readings.length === 1 ? "reading" : "readings"}. Flagged rows are highlighted and are left out of the summary.
           </CardDescription>
         </CardHeader>
         <CardContent>
