@@ -19,7 +19,7 @@ Built for the **Airrigate · Full Stack Intern Assignment**
 
 <img src="docs/demo.gif" alt="Demo: add a farm, upload the sample CSV, see the summary and chart" width="850">
 
-🎥 **[Watch the full 3-5 minute walkthrough](#)** <!-- replace # with your Loom link -->
+🎥 **[Watch the full 3-5 minute walkthrough](https://www.loom.com/share/5fc6af849c71412cb1d7e81a9712e49a)** <!-- replace # with your Loom link -->
 
 </div>
 
@@ -369,6 +369,6 @@ Example flag reason: `Over 3× farm median (395.0 m³ vs median 119.3 m³)`
 
 <div align="center">
 
-Built by **Samiya Kamal** · 🎥 [Walkthrough video](#) · 💻 [Source](https://github.com/Samiya973/farm-water-log)
+Built by **Samiya Kamal** · 🎥 [Walkthrough video](https://www.loom.com/share/5fc6af849c71412cb1d7e81a9712e49a) · 💻 [Source](https://github.com/Samiya973/farm-water-log)
 
 </div>
